@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 
-@Service
+//@Service
 public class CourierPayoutCalculationServiceFakeImpl implements CourierPayoutCalculationService {
     @Override
     public BigDecimal calculatePayout(Double distanceInKm) {
