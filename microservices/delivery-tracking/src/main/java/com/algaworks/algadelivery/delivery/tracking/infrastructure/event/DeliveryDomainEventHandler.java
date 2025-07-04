@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class DeliveryDomainEventHandler {
 
-    private final DeliveryIntegrationEventPublisher deliveryIntegrationEventPublisher;
+    private final IntegrationEventPublisher deliveryIntegrationEventPublisher;
 
     @EventListener
     public void handle(DeliveryPlacedEvent event) {

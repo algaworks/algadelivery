@@ -1,6 +1,6 @@
 package com.algaworks.algadelivery.delivery.tracking.infrastructure.kafka;
 
-import com.algaworks.algadelivery.delivery.tracking.infrastructure.event.DeliveryIntegrationEventPublisher;
+import com.algaworks.algadelivery.delivery.tracking.infrastructure.event.IntegrationEventPublisher;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 @Slf4j
-public class DeliveryIntegrationEventPublisherKafkaImpl implements DeliveryIntegrationEventPublisher {
+public class IntegrationEventPublisherKafkaImpl implements IntegrationEventPublisher {
 
     private static final String topicName = "deliveries.v1.events";
 
