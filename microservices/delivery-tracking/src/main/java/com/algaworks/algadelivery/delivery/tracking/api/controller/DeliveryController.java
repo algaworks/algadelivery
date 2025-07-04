@@ -36,9 +36,9 @@ public class DeliveryController {
         return deliveryPreparationService.edit(deliveryId, input);
     }
 
-    @PostMapping("/{deliveryId}/submission")
-    public void submit(@PathVariable UUID deliveryId) {
-        deliveryCheckpointService.submit(deliveryId);
+    @PostMapping("/{deliveryId}/placement")
+    public void place(@PathVariable UUID deliveryId) {
+        deliveryCheckpointService.place(deliveryId);
     }
 
     @PostMapping("/{deliveryId}/pickups")

@@ -22,7 +22,7 @@ public class DeliveryCheckpointService {
         deliveryRepository.saveAndFlush(delivery);
     }
 
-    public void submit(UUID deliveryId) {
+    public void place(UUID deliveryId) {
         Delivery delivery = deliveryRepository.findById(deliveryId).orElseThrow(() -> new DomainEntityNotFoundException());
         delivery.place();
         deliveryRepository.saveAndFlush(delivery);
