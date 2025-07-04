@@ -1,8 +1,7 @@
 package com.algaworks.algadelivery.courier.management.api.error;
 
 import com.algaworks.algadelivery.courier.management.domain.exception.DomainException;
-import lombok.AllArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.*;
@@ -17,19 +16,18 @@ import java.net.URI;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-@AllArgsConstructor
+@RequiredArgsConstructor
 @RestControllerAdvice
-@Slf4j
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     private final MessageSource messageSource;
 
     @ExceptionHandler(DomainException.class)
     public ProblemDetail handleDomainBusinessException(DomainException e) {
-        ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-        problemDetail.setTitle("Bad request");
+        ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.UNPROCESSABLE_ENTITY);
+        problemDetail.setTitle("Unprocessable Entity");
         problemDetail.setDetail(e.getMessage());
-        problemDetail.setType(URI.create("/errors/bad-request"));
+        problemDetail.setType(URI.create("/errors/unprocessable-entity"));
 
         return problemDetail;
     }
@@ -40,7 +38,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                                                                   HttpStatusCode status,
                                                                   WebRequest request) {
         ProblemDetail problemDetail = ProblemDetail.forStatus(status);
-        problemDetail.setTitle("Campos inválidos");
+        problemDetail.setTitle("Invalid fields");
         problemDetail.setType(URI.create("/errors/invalid-fields"));
 
         Map<String, String> fields = ex.getBindingResult().getAllErrors()
