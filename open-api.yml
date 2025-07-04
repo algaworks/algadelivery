@@ -1,13 +1,19 @@
-openapi: 3.0.1
+openapi: 3.0.4
 info:
-  title: Algadelivery Delivery Tracking API
-  description: API para rastreamento e gerenciamento de entregas do sistema Algadelivery.
+  title: Algadelivery Delivery Tracking and Courier Management API
+  description: API para rastreamento e gerenciamento de entregas e gestão de entregadores do sistema Algadelivery.
   version: 1.0.0
 servers:
-  - url: http://localhost:8080 # Altere para a URL base da sua aplicação
+  - url: http://localhost:8080
+  - url: http://localhost:8081
+tags:
+  - name: Couriers
+  - name: Deliveries
 paths:
   /api/v1/deliveries:
     post:
+      tags:
+        - Deliveries
       summary: Cria um rascunho de uma nova entrega.
       operationId: draftDelivery
       requestBody:
@@ -26,6 +32,8 @@ paths:
         '400':
           description: Requisição inválida (erros de validação).
     get:
+      tags:
+        - Deliveries
       summary: Lista todas as entregas com paginação.
       operationId: findAllDeliveries
       parameters:
@@ -43,15 +51,6 @@ paths:
             format: int32
             default: 20
           description: Número de elementos por página.
-        - in: query
-          name: sort
-          schema:
-            type: array
-            items:
-              type: string
-          style: form
-          explode: true
-          description: Critérios de ordenação no formato "propriedade,(asc|desc)". Ex: "id,asc".
       responses:
         '200':
           description: Lista de entregas paginada.
@@ -61,6 +60,8 @@ paths:
                 $ref: '#/components/schemas/PagedModelDelivery'
   /api/v1/deliveries/{deliveryId}:
     put:
+      tags:
+        - Deliveries
       summary: Edita os detalhes de uma entrega existente.
       operationId: editDelivery
       parameters:
@@ -89,6 +90,8 @@ paths:
         '404':
           description: Entrega não encontrada.
     get:
+      tags:
+        - Deliveries
       summary: Busca uma entrega pelo ID.
       operationId: findDeliveryById
       parameters:
@@ -110,6 +113,8 @@ paths:
           description: Entrega não encontrada.
   /api/v1/deliveries/{deliveryId}/submission:
     post:
+      tags:
+        - Deliveries
       summary: Submete uma entrega para processamento.
       operationId: submitDelivery
       parameters:
@@ -124,11 +129,13 @@ paths:
         '204':
           description: Entrega submetida com sucesso.
         '400':
-          description: Requisição inválida (ex: status da entrega não permite submissão).
+          description: Requisição inválida
         '404':
           description: Entrega não encontrada.
   /api/v1/deliveries/{deliveryId}/pickups:
     post:
+      tags:
+        - Deliveries
       summary: Registra a retirada de uma entrega pelo entregador.
       operationId: pickupDelivery
       parameters:
@@ -143,11 +150,13 @@ paths:
         '204':
           description: Entrega marcada como retirada com sucesso.
         '400':
-          description: Requisição inválida (ex: status da entrega não permite retirada).
+          description: Requisição inválida
         '404':
           description: Entrega não encontrada.
   /api/v1/deliveries/{deliveryId}/completion:
     post:
+      tags:
+        - Deliveries
       summary: Registra a conclusão (entrega) de uma entrega.
       operationId: completeDelivery
       parameters:
@@ -162,11 +171,13 @@ paths:
         '204':
           description: Entrega marcada como concluída com sucesso.
         '400':
-          description: Requisição inválida (ex: status da entrega não permite conclusão).
+          description: Requisição inválida
         '404':
           description: Entrega não encontrada.
   /api/v1/deliveries/{deliveryId}/assign:
     post:
+      tags:
+        - Deliveries
       summary: Atribui um entregador a uma entrega.
       operationId: assignCourierToDelivery
       parameters:
@@ -190,6 +201,124 @@ paths:
           description: Requisição inválida (erros de validação ou status da entrega não permite atribuição).
         '404':
           description: Entrega não encontrada.
+  /api/v1/couriers:
+    post:
+      tags:
+        - Couriers
+      summary: Cria um novo entregador.
+      operationId: createCourier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourierInput'
+      responses:
+        '201':
+          description: Entregador criado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Courier'
+        '400':
+          description: Requisição inválida (erros de validação).
+    get:
+      tags:
+        - Couriers
+      summary: Lista todos os entregadores com paginação.
+      operationId: findAllCouriers
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            format: int32
+            default: 0
+          description: Número da página (baseado em zero).
+        - in: query
+          name: size
+          schema:
+            type: integer
+            format: int32
+            default: 20
+          description: Número de elementos por página.
+      responses:
+        '200':
+          description: Lista de entregadores paginada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedModelCourier'
+  /api/v1/couriers/{courierId}:
+    get:
+      tags:
+        - Couriers
+      summary: Busca um entregador pelo ID.
+      operationId: findCourierById
+      parameters:
+        - in: path
+          name: courierId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: ID do entregador a ser buscado.
+      responses:
+        '200':
+          description: Entregador encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Courier'
+        '404':
+          description: Entregador não encontrado.
+    put:
+      tags:
+        - Couriers
+      summary: Atualiza os dados de um entregador existente.
+      operationId: updateCourier
+      parameters:
+        - in: path
+          name: courierId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: ID do entregador a ser atualizado.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourierInput'
+      responses:
+        '204':
+          description: Entregador atualizado com sucesso (No Content).
+        '400':
+          description: Requisição inválida (erros de validação).
+        '404':
+          description: Entregador não encontrado.
+  /api/v1/couriers/payout-calculation:
+    post:
+      tags:
+        - Couriers
+      summary: Calcula o valor de pagamento para um entregador com base na distância.
+      operationId: calculateCourierPayout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourierPayoutCalculateRequest'
+      responses:
+        '200':
+          description: Cálculo de pagamento realizado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourierPayoutModel'
+        '400':
+          description: Requisição inválida
 
 components:
   schemas:
@@ -397,6 +526,144 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Delivery'
+        pageable:
+          type: object
+          properties:
+            pageNumber:
+              type: integer
+            pageSize:
+              type: integer
+            offset:
+              type: integer
+            paged:
+              type: boolean
+            unpaged:
+              type: boolean
+            sort:
+              type: object
+              properties:
+                empty:
+                  type: boolean
+                sorted:
+                  type: boolean
+                unsorted:
+                  type: boolean
+        last:
+          type: boolean
+        totalPages:
+          type: integer
+        totalElements:
+          type: integer
+        size:
+          type: integer
+        number:
+          type: integer
+        sort:
+          type: object
+          properties:
+            empty:
+              type: boolean
+            sorted:
+              type: boolean
+            unsorted:
+              type: boolean
+        first:
+          type: boolean
+        numberOfElements:
+          type: integer
+        empty:
+          type: boolean
+    CourierInput:
+      type: object
+      required:
+        - name
+        - phone
+      properties:
+        name:
+          type: string
+          description: Nome do entregador.
+          example: "Maria Entregadora"
+        phone:
+          type: string
+          description: Telefone do entregador.
+          example: "11987654321"
+    CourierPayoutCalculateRequest:
+      type: object
+      properties:
+        distanceInKm:
+          type: number
+          format: double
+          description: Distância em quilômetros para o cálculo do pagamento.
+          example: 10.5
+    CourierPayoutModel:
+      type: object
+      properties:
+        payoutFee:
+          type: number
+          format: float
+          description: Valor do pagamento calculado.
+          example: 25.00
+    Courier:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: ID único do entregador.
+          readOnly: true
+          example: "1a2b3c4d-5e6f-7890-abcd-ef1234567890"
+        name:
+          type: string
+          description: Nome do entregador.
+          example: "João Entregador"
+        phone:
+          type: string
+          description: Telefone do entregador.
+          example: "11998877665"
+        fulfilledDeliveriesQuantity:
+          type: integer
+          format: int32
+          description: Quantidade de entregas concluídas pelo entregador.
+          example: 50
+        pendingDeliveriesQuantity:
+          type: integer
+          format: int32
+          description: Quantidade de entregas pendentes atribuídas ao entregador.
+          example: 3
+        pendingDeliveries:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssignedDelivery'
+          description: Lista de entregas pendentes atribuídas ao entregador.
+        lastFulfilledDeliveryAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Data e hora da última entrega concluída pelo entregador.
+    AssignedDelivery:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: ID da entrega atribuída (que é o deliveryId).
+          example: "f0e1d2c3-b4a5-6789-0123-456789abcdef"
+        assignedAt:
+          type: string
+          format: date-time
+          description: Data e hora em que a entrega foi atribuída.
+        amountOwned:
+          type: number
+          format: float
+          description: Valor a ser pago ao entregador por esta entrega.
+          example: 12.50
+    PagedModelCourier:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Courier'
         pageable:
           type: object
           properties:
