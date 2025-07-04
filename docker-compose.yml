@@ -23,9 +23,54 @@ services:
       - pgadmin-data:/var/lib/pgadmin
     networks:
       - local-network
+  kafka:
+    image: bitnami/kafka:3.7.0
+    ports:
+      - 9092:9092
+    environment:
+      # --- Configurações Essenciais de um Único Nó KRaft ---
+      - KAFKA_CFG_NODE_ID=1
+      - KAFKA_KRAFT_CLUSTER_ID=1234 # Mantenha o mesmo ID do cluster para persistência
+      - KAFKA_CFG_PROCESS_ROLES=controller,broker # Este nó é controller e broker
+      # --- Listeners: Crucial para o erro que você teve ---
+      # 1. 'CONTROLLER': Para comunicação interna do KRaft (entre controllers).
+      # 2. 'PLAINTEXT': Para comunicação interna do cluster Kafka (entre brokers - embora aqui seja só 1).
+      # 3. 'EXTERNAL': Para clientes fora do Docker Compose (sua máquina local).
+      # É importante que o 'PLAINTEXT' e 'EXTERNAL' não sejam os mesmos que o 'CONTROLLER'
+      - KAFKA_CFG_LISTENERS=CONTROLLER://:9091,PLAINTEXT://:9090,EXTERNAL://:9092
+      # --- Listeners Anunciados (Para Clientes) ---
+      # APENAS listeners que clientes (produtores, consumidores, Kafka UI) podem usar.
+      # O listener 'CONTROLLER' NÃO deve estar aqui.
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9090,EXTERNAL://localhost:9092
+      # --- Mapeamento de Protocolo de Segurança ---
+      # Garante que cada listener use o protocolo adequado.
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      # --- Definição do Listener do Controller ---
+      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      # --- Configuração de Quorum (Simplificada para Single-Node) ---
+      # Aponta para si mesmo, já que é o único nó controller.
+      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@kafka:9091
+      # --- Listener Inter-Broker (Comunicação entre brokers, importante mesmo em single-node) ---
+      - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=PLAINTEXT
+      # --- Outras configurações (opcionais, mas boas para persistência) ---
+      - KAFKA_CFG_LOG_DIRS=/bitnami/kafka/data # Onde os dados do log serão armazenados
+    volumes:
+      - kafka-data:/bitnami/kafka
+    networks:
+      - local-network
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    ports:
+      - 8084:8080
+    environment:
+      KAFKA_CLUSTERS_0_NAME: algadelivery-kafka-cluster
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9090
+    networks:
+      - local-network
 volumes:
   postgres-data:
   pgadmin-data:
+  kafka-data:
 networks:
   local-network:
     driver: bridge
