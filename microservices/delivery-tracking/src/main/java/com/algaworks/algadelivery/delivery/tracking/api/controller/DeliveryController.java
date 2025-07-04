@@ -41,13 +41,20 @@ public class DeliveryController {
         deliveryCheckpointService.place(deliveryId);
     }
 
-    @PostMapping("/{deliveryId}/pickups")
-    public void pickup(@PathVariable UUID deliveryId) {
-        deliveryCheckpointService.pickUp(deliveryId);
+    @PostMapping("/{deliveryId}/dispatching")
+    public void startDelivery(@PathVariable UUID deliveryId, @Valid @RequestBody CourierIdInput input) {
+        deliveryCheckpointService.startDelivery(deliveryId, input.getCourierId());
     }
 
     @PostMapping("/{deliveryId}/completion")
     public void complete(@PathVariable UUID deliveryId) {
+        deliveryCheckpointService.complete(deliveryId);
+    }
+
+    @PostMapping("/{deliveryId}/testing")
+    public void testing(@PathVariable UUID deliveryId) {
+        deliveryCheckpointService.place(deliveryId);
+        deliveryCheckpointService.startDelivery(deliveryId, UUID.randomUUID());
         deliveryCheckpointService.complete(deliveryId);
     }
 
@@ -60,10 +67,5 @@ public class DeliveryController {
     public Delivery findById(@PathVariable UUID deliveryId) {
         return deliveryRepository.findById(deliveryId)
                 .orElseThrow(()-> new DomainEntityNotFoundException());
-    }
-
-    @PostMapping("/{deliveryId}/assign")
-    public void assign(@PathVariable UUID deliveryId, @Valid @RequestBody CourierIdInput input) {
-        deliveryCheckpointService.assign(deliveryId, input.getCourierId());
     }
 }

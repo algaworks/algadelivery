@@ -5,10 +5,9 @@ import java.util.List;
 
 public enum DeliveryStatus {
     DRAFT,
-    WAITING_FOR_ASSIGNMENT(DRAFT),
-    WAITING_FOR_COURIER(WAITING_FOR_ASSIGNMENT),
-    IN_TRANSIT_TO_RECIPIENT(WAITING_FOR_COURIER),
-    DELIVERED(IN_TRANSIT_TO_RECIPIENT);
+    WAITING_FOR_COURIER(DRAFT),
+    IN_TRANSIT(WAITING_FOR_COURIER),
+    DELIVERED(IN_TRANSIT);
 
     private final List<DeliveryStatus> previousStatuses;
 

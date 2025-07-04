@@ -1,6 +1,8 @@
 package com.algaworks.algadelivery.courier.management.infrastructure.kafka;
 
-import jakarta.validation.Valid;
+import com.algaworks.algadelivery.courier.management.domain.service.CourierDeliveryService;
+import com.algaworks.algadelivery.courier.management.infrastructure.event.DeliveryFulfilledIntegrationEvent;
+import com.algaworks.algadelivery.courier.management.infrastructure.event.DeliveryPlacedIntegrationEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaHandler;
@@ -20,17 +22,32 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class KafkaDeliveriesMessageHandler {
 
+    private final CourierDeliveryService courierDeliveryService;
+
     @KafkaHandler(isDefault = true)
     public void handle(@Payload Object message,
                        @Header(value = KafkaHeaders.RECEIVED_KEY, required = false) String messageKey,
                        @Header(value = KafkaHeaders.OFFSET, required = false) String messageOffset) {
-        log.info(String.format("""
-				Message ignored:
-				key=%s
-				offset=%s
-				payload=%s
-				""", messageKey, messageOffset, message));
+        log.info("""
+                \nDefault Handler:
+                key={}
+                offset={}
+                payload={}
+                """, messageKey, messageOffset, message);
     }
 
+    @KafkaHandler
+    public void handle(@Payload DeliveryPlacedIntegrationEvent event
+    ) {
+        log.info("Received: {}", event);
+        courierDeliveryService.assignDelivery(event.getDeliveryId());
+    }
+
+    @KafkaHandler
+    public void handle(@Payload DeliveryFulfilledIntegrationEvent event
+    ) {
+        log.info("Received: {}", event);
+        courierDeliveryService.fulfillDelivery(event.getDeliveryId());
+    }
 
 }

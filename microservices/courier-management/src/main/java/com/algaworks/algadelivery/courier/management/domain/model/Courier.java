@@ -52,9 +52,9 @@ public class Courier extends AbstractAggregateRoot<Courier> {
         );
     }
 
-    public void assign(UUID deliveryId, BigDecimal payout) {
+    public void assign(UUID deliveryId) {
         this.pendingDeliveries.add(
-                AssignedDelivery.pending(deliveryId, this, payout)
+                AssignedDelivery.pending(deliveryId, this)
         );
 
         this.pendingDeliveriesQuantity++;

@@ -16,21 +16,15 @@ public class DeliveryCheckpointService {
 
     private final DeliveryRepository deliveryRepository;
 
-    public void assign(UUID deliveryId, UUID courierId) {
-        Delivery delivery = deliveryRepository.findById(deliveryId).orElseThrow(() -> new DomainEntityNotFoundException());
-        delivery.assign(courierId);
-        deliveryRepository.saveAndFlush(delivery);
-    }
-
     public void place(UUID deliveryId) {
         Delivery delivery = deliveryRepository.findById(deliveryId).orElseThrow(() -> new DomainEntityNotFoundException());
         delivery.place();
         deliveryRepository.saveAndFlush(delivery);
     }
 
-    public void pickUp(UUID deliveryId) {
+    public void startDelivery(UUID deliveryId, UUID courierId) {
         Delivery delivery = deliveryRepository.findById(deliveryId).orElseThrow(() -> new DomainEntityNotFoundException());
-        delivery.pickUp();
+        delivery.startDelivery(courierId);
         deliveryRepository.saveAndFlush(delivery);
     }
 

@@ -19,6 +19,9 @@ public class IntegrationEventPublisherKafkaImpl implements IntegrationEventPubli
     @Override
     public void publish(Object event, String key) {
         SendResult<String, Object> result = kafkaTemplate.send(topicName, key, event).join();
-        log.info("Message published: \n\tTopic: {} \n\tOffset: {}", result.getRecordMetadata().topic(),result.getRecordMetadata().offset());
+        log.info("Message published: \n\tTopic: {} \n\tOffset: {} \n\t Payload: {}",
+                result.getRecordMetadata().topic(),
+                result.getRecordMetadata().offset(),
+                result.getProducerRecord().value());
     }
 }

@@ -26,14 +26,11 @@ public class AssignedDelivery {
 
     private OffsetDateTime assignedAt;
 
-    private BigDecimal amountOwned;
-
-    public static AssignedDelivery pending(UUID deliveryId, Courier courier, BigDecimal payout) {
+    public static AssignedDelivery pending(UUID deliveryId, Courier courier) {
         return new AssignedDelivery(
                 deliveryId,
                 courier,
-                OffsetDateTime.now(),
-                payout
+                OffsetDateTime.now()
         );
     }
 

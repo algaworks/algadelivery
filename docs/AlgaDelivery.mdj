@@ -454,24 +454,6 @@
 										},
 										{
 											"_type": "UMLOperationView",
-											"_id": "AAAAAAGXsvsT5RszlTI=",
-											"_parent": {
-												"$ref": "AAAAAAGXsuWsPhmBxlc="
-											},
-											"model": {
-												"$ref": "AAAAAAGXsvsT3xswL5I="
-											},
-											"font": "Arial;12;0",
-											"parentStyle": true,
-											"left": 757,
-											"top": 537,
-											"width": 484.919921875,
-											"height": 12,
-											"text": "+assign(courierId: UUID)",
-											"horizontalAlignment": 0
-										},
-										{
-											"_type": "UMLOperationView",
 											"_id": "AAAAAAGXsv/1BRtU6Xg=",
 											"_parent": {
 												"$ref": "AAAAAAGXsuWsPhmBxlc="
@@ -482,10 +464,10 @@
 											"font": "Arial;12;0",
 											"parentStyle": true,
 											"left": 757,
-											"top": 551,
+											"top": 537,
 											"width": 484.919921875,
 											"height": 12,
-											"text": "+pickUp()",
+											"text": "+startDelivery(courierId: UUID)",
 											"horizontalAlignment": 0
 										},
 										{
@@ -500,10 +482,10 @@
 											"font": "Arial;12;0",
 											"parentStyle": true,
 											"left": 757,
-											"top": 565,
+											"top": 551,
 											"width": 484.919921875,
 											"height": 12,
-											"text": "+markAsDelivered(courierId: UUID)",
+											"text": "+markAsDelivered()",
 											"horizontalAlignment": 0
 										},
 										{
@@ -518,7 +500,7 @@
 											"font": "Arial;12;0",
 											"parentStyle": true,
 											"left": 757,
-											"top": 579,
+											"top": 565,
 											"width": 484.919921875,
 											"height": 12,
 											"underline": true,
@@ -531,7 +513,7 @@
 									"left": 752,
 									"top": 462,
 									"width": 494.919921875,
-									"height": 134
+									"height": 120
 								},
 								{
 									"_type": "UMLReceptionCompartmentView",
@@ -1368,24 +1350,6 @@
 										},
 										{
 											"_type": "UMLEnumerationLiteralView",
-											"_id": "AAAAAAGXwL0JKNzG9kg=",
-											"_parent": {
-												"$ref": "AAAAAAGXwLzUQtn+uaQ="
-											},
-											"model": {
-												"$ref": "AAAAAAGXwL0JH9y3RIk="
-											},
-											"font": "Arial;12;0",
-											"parentStyle": true,
-											"left": 581,
-											"top": 727,
-											"width": 191,
-											"height": 12,
-											"text": "WAITING_FOR_ASSIGNMENT",
-											"horizontalAlignment": 0
-										},
-										{
-											"_type": "UMLEnumerationLiteralView",
 											"_id": "AAAAAAGXxn7exg6tJMU=",
 											"_parent": {
 												"$ref": "AAAAAAGXwLzUQtn+uaQ="
@@ -1396,7 +1360,7 @@
 											"font": "Arial;12;0",
 											"parentStyle": true,
 											"left": 581,
-											"top": 741,
+											"top": 727,
 											"width": 191,
 											"height": 12,
 											"text": "WAITING_FOR_COURIER",
@@ -1414,10 +1378,10 @@
 											"font": "Arial;12;0",
 											"parentStyle": true,
 											"left": 581,
-											"top": 755,
+											"top": 741,
 											"width": 191,
 											"height": 12,
-											"text": "IN_TRANSIT_TO_RECIPIENT",
+											"text": "IN_TRANSIT",
 											"horizontalAlignment": 0
 										},
 										{
@@ -1432,7 +1396,7 @@
 											"font": "Arial;12;0",
 											"parentStyle": true,
 											"left": 581,
-											"top": 769,
+											"top": 755,
 											"width": 191,
 											"height": 12,
 											"text": "DELIVERED",
@@ -1444,7 +1408,7 @@
 									"left": 576,
 									"top": 708,
 									"width": 201,
-									"height": 78
+									"height": 64
 								}
 							],
 							"font": "Arial;12;0",
@@ -1496,12 +1460,12 @@
 									},
 									"font": "Arial;12;0",
 									"parentStyle": false,
-									"left": 746,
-									"top": 662,
+									"left": 695,
+									"top": 655,
 									"width": 36.01171875,
 									"height": 12,
-									"alpha": 0.45198098691110733,
-									"distance": 37.33630940518894,
+									"alpha": -0.3340464459470667,
+									"distance": 69.85699678629192,
 									"hostEdge": {
 										"$ref": "AAAAAAGXwL0tu97SgdM="
 									},
@@ -4499,30 +4463,22 @@
 						},
 						{
 							"_type": "UMLOperation",
-							"_id": "AAAAAAGXsvsT3xswL5I=",
+							"_id": "AAAAAAGXsv/1AhtRqUg=",
 							"_parent": {
 								"$ref": "AAAAAAGXsuWsOxl4eQU="
 							},
-							"name": "assign",
+							"name": "startDelivery",
 							"parameters": [
 								{
 									"_type": "UMLParameter",
-									"_id": "AAAAAAGXsvtCaRs3Vjc=",
+									"_id": "AAAAAAGX1zQCbepHxQg=",
 									"_parent": {
-										"$ref": "AAAAAAGXsvsT3xswL5I="
+										"$ref": "AAAAAAGXsv/1AhtRqUg="
 									},
 									"name": "courierId",
 									"type": "UUID"
 								}
 							]
-						},
-						{
-							"_type": "UMLOperation",
-							"_id": "AAAAAAGXsv/1AhtRqUg=",
-							"_parent": {
-								"$ref": "AAAAAAGXsuWsOxl4eQU="
-							},
-							"name": "pickUp"
 						},
 						{
 							"_type": "UMLOperation",
@@ -4530,18 +4486,7 @@
 							"_parent": {
 								"$ref": "AAAAAAGXsuWsOxl4eQU="
 							},
-							"name": "markAsDelivered",
-							"parameters": [
-								{
-									"_type": "UMLParameter",
-									"_id": "AAAAAAGXx12VW+ZTi8A=",
-									"_parent": {
-										"$ref": "AAAAAAGXsvvKsxtCeXs="
-									},
-									"name": "courierId",
-									"type": "UUID"
-								}
-							]
+							"name": "markAsDelivered"
 						},
 						{
 							"_type": "UMLOperation",
@@ -5306,15 +5251,6 @@
 									},
 									"name": "deliveryId",
 									"type": "UUID"
-								},
-								{
-									"_type": "UMLParameter",
-									"_id": "AAAAAAGX0duDc+8qKLs=",
-									"_parent": {
-										"$ref": "AAAAAAGXwL7tdvFyER8="
-									},
-									"name": "payout",
-									"type": "BigDecimal"
 								}
 							]
 						},
@@ -5398,14 +5334,6 @@
 						},
 						{
 							"_type": "UMLEnumerationLiteral",
-							"_id": "AAAAAAGXwL0JH9y3RIk=",
-							"_parent": {
-								"$ref": "AAAAAAGXwLzUQdnyGy8="
-							},
-							"name": "WAITING_FOR_ASSIGNMENT"
-						},
-						{
-							"_type": "UMLEnumerationLiteral",
 							"_id": "AAAAAAGXxn7ewA6eRAQ=",
 							"_parent": {
 								"$ref": "AAAAAAGXwLzUQdnyGy8="
@@ -5418,7 +5346,7 @@
 							"_parent": {
 								"$ref": "AAAAAAGXwLzUQdnyGy8="
 							},
-							"name": "IN_TRANSIT_TO_RECIPIENT"
+							"name": "IN_TRANSIT"
 						},
 						{
 							"_type": "UMLEnumerationLiteral",
@@ -5849,7 +5777,7 @@
 											"top": 805,
 											"width": 258.759765625,
 											"height": 12,
-											"text": "+assign(deliveryId: UUID, payout: BigDecimal)",
+											"text": "+assign(deliveryId: UUID)",
 											"horizontalAlignment": 0
 										},
 										{
@@ -6097,24 +6025,6 @@
 											"height": 12,
 											"text": "-assignedAt: OffsetDateTime",
 											"horizontalAlignment": 0
-										},
-										{
-											"_type": "UMLAttributeView",
-											"_id": "AAAAAAGX0dwwj/HXKpo=",
-											"_parent": {
-												"$ref": "AAAAAAGXxeBPSbbxVWM="
-											},
-											"model": {
-												"$ref": "AAAAAAGX0dwwhPHUnvw="
-											},
-											"font": "Arial;12;0",
-											"parentStyle": true,
-											"left": 509,
-											"top": 997,
-											"width": 239,
-											"height": 12,
-											"text": "-payout: BigDecimal",
-											"horizontalAlignment": 0
 										}
 									],
 									"font": "Arial;12;0",
@@ -6122,7 +6032,7 @@
 									"left": 504,
 									"top": 964,
 									"width": 249,
-									"height": 50
+									"height": 36
 								},
 								{
 									"_type": "UMLOperationCompartmentView",
@@ -6136,7 +6046,7 @@
 									"font": "Arial;12;0",
 									"parentStyle": true,
 									"left": 504,
-									"top": 1014,
+									"top": 1000,
 									"width": 249,
 									"height": 10
 								},
@@ -10144,16 +10054,6 @@
 							"name": "assignedAt",
 							"visibility": "private",
 							"type": "OffsetDateTime"
-						},
-						{
-							"_type": "UMLAttribute",
-							"_id": "AAAAAAGX0dwwhPHUnvw=",
-							"_parent": {
-								"$ref": "AAAAAAGXxd7CLBzl/SY="
-							},
-							"name": "payout",
-							"visibility": "private",
-							"type": "BigDecimal"
 						}
 					]
 				},

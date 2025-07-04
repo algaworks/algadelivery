@@ -112,26 +112,19 @@ public class Delivery extends AbstractAggregateRoot<Delivery> {
         Objects.requireNonNull(sender);
         Objects.requireNonNull(recipient);
         Objects.requireNonNull(totalCost);
-        changeStatusTo(DeliveryStatus.WAITING_FOR_ASSIGNMENT);
+        changeStatusTo(DeliveryStatus.WAITING_FOR_COURIER);
         this.placedAt = OffsetDateTime.now();
         registerEvent(new DeliveryPlacedEvent(this.placedAt, this.id));
     }
 
-    public void assign(UUID courierId) {
-        if (!status.canChangeTo(DeliveryStatus.WAITING_FOR_COURIER)) {
+    public void startDelivery(UUID courierId) {
+        if (!status.canChangeTo(DeliveryStatus.IN_TRANSIT)) {
             throw new DomainException("Cannot assign delivery from status: " + status);
         }
         this.courierId = courierId;
         this.assignedAt = OffsetDateTime.now();
-        changeStatusTo(DeliveryStatus.WAITING_FOR_COURIER);
-    }
-
-    public void pickUp() {
-        if (!status.canChangeTo(DeliveryStatus.IN_TRANSIT_TO_RECIPIENT)) {
-            throw new DomainException("Cannot pick up delivery from status: " + status);
-        }
-        changeStatusTo(DeliveryStatus.IN_TRANSIT_TO_RECIPIENT);
-        registerEvent(new DeliveryStartedEvent(OffsetDateTime.now(), this.id));
+        changeStatusTo(DeliveryStatus.IN_TRANSIT);
+        registerEvent(new DeliveryStartedEvent(this.placedAt, this.id));
     }
 
     public void markAsDelivered() {
