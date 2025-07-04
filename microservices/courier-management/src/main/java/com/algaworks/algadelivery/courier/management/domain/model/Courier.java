@@ -70,7 +70,7 @@ public class Courier extends AbstractAggregateRoot<Courier> {
 
     public void fulfill(UUID deliveryId) {
         AssignedDelivery delivery = this.pendingDeliveries.stream().filter(d -> d.getId().equals(deliveryId))
-                .findFirst().orElseThrow(() -> new DomainException("Essa entrega não está atribuída ao entregador"));
+                .findFirst().orElseThrow(() -> new DomainException());
         this.pendingDeliveries.remove(delivery);
         this.fulfilledDeliveriesQuantity++;
         this.pendingDeliveriesQuantity--;
