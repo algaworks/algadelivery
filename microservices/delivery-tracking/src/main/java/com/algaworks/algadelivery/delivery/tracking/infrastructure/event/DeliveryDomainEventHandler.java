@@ -19,13 +19,14 @@ public class DeliveryDomainEventHandler {
     @EventListener
     public void handle(DeliveryPlacedEvent event) {
         log.info(event.toString());
-        deliveryIntegrationEventPublisher.publish(event);
+        deliveryIntegrationEventPublisher.publish(event, event.getDeliveryId().toString());
     }
 
     @EventListener
     public void handle(DeliveryAssignedEvent event) {
         log.info(event.toString());
     }
+
     @EventListener
     public void handle(DeliveryFulfilledEvent event) {
         log.info(event.toString());

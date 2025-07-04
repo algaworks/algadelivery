@@ -17,8 +17,8 @@ public class DeliveryIntegrationEventPublisherKafkaImpl implements DeliveryInteg
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
     @Override
-    public void publish(Object event) {
-        SendResult<String, Object> result = kafkaTemplate.send(topicName, event).join();
+    public void publish(Object event, String key) {
+        SendResult<String, Object> result = kafkaTemplate.send(topicName, key, event).join();
         log.info("Message published: \n\tTopic: {} \n\tOffset: {}", result.getRecordMetadata().topic(),result.getRecordMetadata().offset());
     }
 }
