@@ -1,0 +1,446 @@
+openapi: 3.0.1
+info:
+  title: Algadelivery Delivery Tracking API
+  description: API para rastreamento e gerenciamento de entregas do sistema Algadelivery.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080 # Altere para a URL base da sua aplicação
+paths:
+  /api/v1/deliveries:
+    post:
+      summary: Cria um rascunho de uma nova entrega.
+      operationId: draftDelivery
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryInput'
+      responses:
+        '200':
+          description: Rascunho da entrega criado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Requisição inválida (erros de validação).
+    get:
+      summary: Lista todas as entregas com paginação.
+      operationId: findAllDeliveries
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            format: int32
+            default: 0
+          description: Número da página (baseado em zero).
+        - in: query
+          name: size
+          schema:
+            type: integer
+            format: int32
+            default: 20
+          description: Número de elementos por página.
+        - in: query
+          name: sort
+          schema:
+            type: array
+            items:
+              type: string
+          style: form
+          explode: true
+          description: Critérios de ordenação no formato "propriedade,(asc|desc)". Ex: "id,asc".
+      responses:
+        '200':
+          description: Lista de entregas paginada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedModelDelivery'
+  /api/v1/deliveries/{deliveryId}:
+    put:
+      summary: Edita os detalhes de uma entrega existente.
+      operationId: editDelivery
+      parameters:
+        - in: path
+          name: deliveryId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: ID da entrega a ser editada.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryInput'
+      responses:
+        '200':
+          description: Entrega editada com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Requisição inválida (erros de validação ou entrega não editável).
+        '404':
+          description: Entrega não encontrada.
+    get:
+      summary: Busca uma entrega pelo ID.
+      operationId: findDeliveryById
+      parameters:
+        - in: path
+          name: deliveryId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: ID da entrega a ser buscada.
+      responses:
+        '200':
+          description: Entrega encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '404':
+          description: Entrega não encontrada.
+  /api/v1/deliveries/{deliveryId}/submission:
+    post:
+      summary: Submete uma entrega para processamento.
+      operationId: submitDelivery
+      parameters:
+        - in: path
+          name: deliveryId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: ID da entrega a ser submetida.
+      responses:
+        '204':
+          description: Entrega submetida com sucesso.
+        '400':
+          description: Requisição inválida (ex: status da entrega não permite submissão).
+        '404':
+          description: Entrega não encontrada.
+  /api/v1/deliveries/{deliveryId}/pickups:
+    post:
+      summary: Registra a retirada de uma entrega pelo entregador.
+      operationId: pickupDelivery
+      parameters:
+        - in: path
+          name: deliveryId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: ID da entrega a ser marcada como retirada.
+      responses:
+        '204':
+          description: Entrega marcada como retirada com sucesso.
+        '400':
+          description: Requisição inválida (ex: status da entrega não permite retirada).
+        '404':
+          description: Entrega não encontrada.
+  /api/v1/deliveries/{deliveryId}/completion:
+    post:
+      summary: Registra a conclusão (entrega) de uma entrega.
+      operationId: completeDelivery
+      parameters:
+        - in: path
+          name: deliveryId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: ID da entrega a ser marcada como concluída.
+      responses:
+        '204':
+          description: Entrega marcada como concluída com sucesso.
+        '400':
+          description: Requisição inválida (ex: status da entrega não permite conclusão).
+        '404':
+          description: Entrega não encontrada.
+  /api/v1/deliveries/{deliveryId}/assign:
+    post:
+      summary: Atribui um entregador a uma entrega.
+      operationId: assignCourierToDelivery
+      parameters:
+        - in: path
+          name: deliveryId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: ID da entrega a ser atribuída.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourierIdInput'
+      responses:
+        '204':
+          description: Entregador atribuído com sucesso.
+        '400':
+          description: Requisição inválida (erros de validação ou status da entrega não permite atribuição).
+        '404':
+          description: Entrega não encontrada.
+
+components:
+  schemas:
+    DeliveryInput:
+      type: object
+      required:
+        - sender
+        - recipient
+        - items
+      properties:
+        sender:
+          $ref: '#/components/schemas/ContactPointInput'
+        recipient:
+          $ref: '#/components/schemas/ContactPointInput'
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ItemInput'
+    ContactPointInput:
+      type: object
+      required:
+        - zipCode
+        - street
+        - number
+        - name
+        - phone
+      properties:
+        zipCode:
+          type: string
+          description: Código postal do ponto de contato.
+          example: "01001-000"
+        street:
+          type: string
+          description: Nome da rua.
+          example: "Rua da Consolação"
+        number:
+          type: string
+          description: Número do endereço.
+          example: "123"
+        complement:
+          type: string
+          nullable: true
+          description: Complemento do endereço.
+          example: "Apto 10"
+        name:
+          type: string
+          description: Nome do contato.
+          example: "João Silva"
+        phone:
+          type: string
+          description: Telefone do contato.
+          example: "11999998888"
+    ItemInput:
+      type: object
+      required:
+        - name
+        - quantity
+      properties:
+        name:
+          type: string
+          description: Nome do item.
+          example: "Livro de Java"
+        quantity:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Quantidade do item.
+          example: 2
+    CourierIdInput:
+      type: object
+      required:
+        - courierId
+      properties:
+        courierId:
+          type: string
+          format: uuid
+          description: ID do entregador.
+          example: "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+    Delivery:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: ID único da entrega.
+          readOnly: true
+          example: "f0e1d2c3-b4a5-6789-0123-456789abcdef"
+        status:
+          $ref: '#/components/schemas/DeliveryStatus'
+          description: Status atual da entrega.
+        courierId:
+          type: string
+          format: uuid
+          nullable: true
+          description: ID do entregador atribuído à entrega.
+          example: "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+        placedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Data e hora em que a entrega foi iniciada.
+        assignedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Data e hora em que a entrega foi atribuída a um entregador.
+        expectedDeliveryAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Data e hora estimada para a entrega.
+        fulfilledAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Data e hora em que a entrega foi concluída.
+        distanceFee:
+          type: number
+          format: float
+          description: Taxa de distância da entrega.
+          example: 15.50
+        courierPayout:
+          type: number
+          format: float
+          description: Pagamento ao entregador.
+          example: 10.00
+        totalCost:
+          type: number
+          format: float
+          description: Custo total da entrega.
+          example: 25.50
+        totalItems:
+          type: integer
+          format: int32
+          description: Número total de itens na entrega.
+          example: 3
+        sender:
+          $ref: '#/components/schemas/ContactPoint'
+        recipient:
+          $ref: '#/components/schemas/ContactPoint'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Item'
+    ContactPoint:
+      type: object
+      properties:
+        zipCode:
+          type: string
+          description: Código postal do ponto de contato.
+          example: "01001-000"
+        street:
+          type: string
+          description: Nome da rua.
+          example: "Rua da Consolação"
+        number:
+          type: string
+          description: Número do endereço.
+          example: "123"
+        complement:
+          type: string
+          nullable: true
+          description: Complemento do endereço.
+          example: "Apto 10"
+        name:
+          type: string
+          description: Nome do contato.
+          example: "João Silva"
+        phone:
+          type: string
+          description: Telefone do contato.
+          example: "11999998888"
+    Item:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: ID único do item.
+          readOnly: true
+          example: "c1d2e3f4-a5b6-7890-1234-567890abcdef"
+        name:
+          type: string
+          description: Nome do item.
+          example: "Teclado Mecânico"
+        quantity:
+          type: integer
+          format: int32
+          description: Quantidade do item.
+          example: 1
+    DeliveryStatus:
+      type: string
+      enum:
+        - DRAFT
+        - WAITING_FOR_ASSIGNMENT
+        - WAITING_FOR_COURIER
+        - IN_TRANSIT_TO_RECIPIENT
+        - DELIVERED
+      description: Status possíveis de uma entrega.
+    PagedModelDelivery:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Delivery'
+        pageable:
+          type: object
+          properties:
+            pageNumber:
+              type: integer
+            pageSize:
+              type: integer
+            offset:
+              type: integer
+            paged:
+              type: boolean
+            unpaged:
+              type: boolean
+            sort:
+              type: object
+              properties:
+                empty:
+                  type: boolean
+                sorted:
+                  type: boolean
+                unsorted:
+                  type: boolean
+        last:
+          type: boolean
+        totalPages:
+          type: integer
+        totalElements:
+          type: integer
+        size:
+          type: integer
+        number:
+          type: integer
+        sort:
+          type: object
+          properties:
+            empty:
+              type: boolean
+            sorted:
+              type: boolean
+            unsorted:
+              type: boolean
+        first:
+          type: boolean
+        numberOfElements:
+          type: integer
+        empty:
+          type: boolean
