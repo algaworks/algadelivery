@@ -1,7 +1,6 @@
 package com.algaworks.algadelivery.delivery.tracking.api.error;
 
 import com.algaworks.algadelivery.delivery.tracking.domain.exception.DomainException;
-import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSource;

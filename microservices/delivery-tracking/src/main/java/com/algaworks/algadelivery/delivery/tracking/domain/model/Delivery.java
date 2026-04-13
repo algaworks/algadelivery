@@ -64,6 +64,7 @@ public class Delivery extends AbstractAggregateRoot<Delivery> {
     private ContactPoint recipient;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "delivery")
+    @OrderBy
     private List<Item> items = new ArrayList<>();
 
     public static Delivery draft() {

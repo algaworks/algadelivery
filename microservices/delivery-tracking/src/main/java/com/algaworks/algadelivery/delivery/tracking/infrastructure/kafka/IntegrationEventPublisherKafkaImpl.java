@@ -14,11 +14,11 @@ public class IntegrationEventPublisherKafkaImpl implements IntegrationEventPubli
 
     private static final String topicName = "deliveries.v1.events";
 
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final KafkaTemplate<Object, Object> kafkaTemplate;
 
     @Override
     public void publish(Object event, String key) {
-        SendResult<String, Object> result = kafkaTemplate.send(topicName, key, event).join();
+        SendResult<Object, Object> result = kafkaTemplate.send(topicName, key, event).join();
         log.info("Message published: \n\tTopic: {} \n\tOffset: {} \n\t Payload: {}",
                 result.getRecordMetadata().topic(),
                 result.getRecordMetadata().offset(),

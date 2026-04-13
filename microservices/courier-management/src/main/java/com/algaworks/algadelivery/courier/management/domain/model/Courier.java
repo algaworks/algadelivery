@@ -36,6 +36,7 @@ public class Courier extends AbstractAggregateRoot<Courier> {
     private Integer pendingDeliveriesQuantity;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "courier")
+    @OrderBy
     private List<AssignedDelivery> pendingDeliveries = new ArrayList<>();
 
     private OffsetDateTime lastFulfilledDeliveryAt;
