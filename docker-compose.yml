@@ -49,6 +49,24 @@ services:
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9090
     networks:
       - local-network
+  otel-lgtm:
+    image: grafana/otel-lgtm:latest
+    ports:
+      - 3000:3000   # Grafana UI
+      - 4317:4317   # OTLP gRPC
+      - 4318:4318   # OTLP HTTP
+    networks:
+      - local-network
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - 9090:9090
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - local-network
+
 volumes:
   postgres-data:
   pgadmin-data:
