@@ -49,15 +49,6 @@ services:
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9090
     networks:
       - local-network
-  otel-lgtm:
-    image: grafana/otel-lgtm:latest
-    ports:
-      - 3000:3000   # Grafana UI
-      - 4317:4317   # OTLP gRPC
-      - 4318:4318   # OTLP HTTP
-    networks:
-      - local-network
-
   prometheus:
     image: prom/prometheus:latest
     ports:
@@ -67,10 +58,69 @@ services:
     networks:
       - local-network
 
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - prometheus
+    networks:
+      - local-network
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.3
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    networks:
+      - local-network
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.17.3
+    depends_on:
+      - elasticsearch
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - xpack.security.enabled=false
+    ports:
+      - "5601:5601"
+    networks:
+      - local-network
+
+  apm-server:
+    image: docker.elastic.co/apm/apm-server:8.17.3
+    depends_on:
+      - elasticsearch
+      - kibana
+    command: >
+      apm-server -e
+        -E apm-server.rum.enabled=true
+        -E setup.kibana.host=kibana:5601
+        -E setup.template.settings.index.number_of_shards=1
+        -E apm-server.kibana.enabled=true
+        -E apm-server.kibana.host=kibana:5601
+        -E output.elasticsearch.hosts=["elasticsearch:9200"]
+    ports:
+      - "8200:8200"
+    networks:
+      - local-network
+
 volumes:
   postgres-data:
   pgadmin-data:
   kafka-data:
+  elasticsearch-data:
+  grafana-data:
 networks:
   local-network:
     driver: bridge
